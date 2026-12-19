@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queue Display Macro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Compact One-Click Staff Runner View (--run) -->
+  <div id="runner-view" class="runner-view hidden">
+    <div class="runner-card">
+      <div id="runner-icon" class="runner-icon spinning"></div>
+      <h1 id="runner-title">Setting up Dual Monitor…</h1>
+      <p id="runner-subtitle">Extending displays and placing your queue &amp; staff screens.</p>
+      <div id="runner-steps" class="runner-steps"></div>
+      <div id="runner-actions" class="runner-actions hidden">
+        <button id="btn-runner-fix-display" class="btn btn-secondary hidden">Display Settings</button>
+        <button id="btn-runner-swap" class="btn btn-secondary hidden">⇄ Wrong Screen? Swap</button>
+        <button id="btn-runner-retry" class="btn btn-primary">Retry</button>
+        <button id="btn-runner-settings" class="btn btn-ghost">Open Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Admin / Config View -->
+  <div id="admin-view" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="bm-left"></span>
+          <span class="bm-right"></span>
+        </div>
+        <div>
+          <h1>Queue Display Macro</h1>
+          <p class="subtitle">One-click dual monitor setup for your queuing PC</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="monitor-badge" class="badge badge-warn">Detecting…</span>
+        <button id="btn-identify" class="btn btn-ghost btn-sm" title="Flash numbers on each screen">Identify</button>
+        <button id="btn-refresh-monitors" class="btn btn-ghost btn-sm" title="Re-detect displays">Refresh</button>
+      </div>
+    </header>
+
+    <!-- Primary Action Bar -->
+    <section class="action-section">
+      <div class="action-bar">
+        <button id="btn-run-macro" class="btn btn-primary btn-hero">
+          <span class="btn-dot"></span>
+          Run Dual-Monitor Setup
+        </button>
+        <button id="btn-swap-screens" class="btn btn-secondary" title="Swap Staff &amp; Customer screen assignments">
+          ⇄ Swap Screens
+        </button>
+        <button id="btn-stop-displays" class="btn btn-danger-soft" title="Close managed Monitor 1 &amp; Monitor 2 windows">
+          ■ Stop
+        </button>
+      </div>
+      <div class="utility-strip">
+        <button id="btn-create-shortcut" class="btn-link" type="button">Create 1-Click Desktop Shortcut</button>
+        <span class="dot-sep">•</span>
+        <button id="btn-extend-only" class="btn-link" type="button">Extend Only</button>
+        <span class="dot-sep">•</span>
+        <button id="btn-open-display-settings" class="btn-link" type="button">Windows Display Settings</button>
+        <span class="dot-sep">•</span>
+        <button id="btn-save-top" class="btn-link" type="button">Save Settings</button>
+      </div>
+    </section>
+
+    <!-- Friendly Problem / Status Card -->
+    <div id="status-banner" class="status-banner hidden">
+      <div class="status-header">
+        <span id="status-icon" class="status-icon"></span>
+        <div class="status-body">
+          <div id="status-text" class="status-text"></div>
+          <div id="status-hint" class="status-hint hidden"></div>
+        </div>
+      </div>
+      <div id="status-actions" class="status-actions hidden"></div>
+      <details id="status-details" class="status-details hidden">
+        <summary>Show technical details</summary>
+        <div id="status-steps" class="status-steps"></div>
+      </details>
+    </div>
+
+    <!-- Monitor Layout Preview -->
+    <section class="card preview-card">
+      <div class="card-header-inline">
+        <div class="preview-title-group">
+          <span class="section-label">Display Layout Preview</span>
+          <span id="pin-status-badge" class="badge badge-muted">Auto</span>
+        </div>
+        <div class="preview-actions">
+          <button id="btn-pin-monitors" class="btn btn-ghost btn-xs" type="button" title="Lock Staff &amp; Customer screens by EDID/PnP hardware ID">Pin Monitors (HW ID)</button>
+          <button id="btn-clear-pin" class="btn btn-ghost btn-xs hidden" type="button" title="Remove saved hardware ID pins">Clear Pin</button>
+        </div>
+      </div>
+      <div id="monitor-canvas" class="monitor-canvas">
+        <div class="canvas-empty">Loading display layout…</div>
+      </div>
+    </section>
+
+    <!-- Screen Setup Card -->
+    <section class="card mode-card">
+      <div class="screen-switcher" role="tablist" aria-label="Choose monitor to configure">
+        <button id="screen-tab-secondary" class="screen-pill active" type="button" data-screen="secondary">
+          <span class="sp-title">Monitor 2 — Customer</span>
+          <span id="pill-summary-secondary" class="sp-meta">Web • Full</span>
+        </button>
+        <button id="screen-tab-primary" class="screen-pill" type="button" data-screen="primary">
+          <span class="sp-title">Monitor 1 — Main (Staff)</span>
+          <span id="pill-summary-primary" class="sp-meta">ON • Not set</span>
+        </button>
+      </div>
+
+      <div id="primary-enable-row" class="primary-enable-row hidden">
+        <label class="chip-check">
+          <input id="primary-enabled" type="checkbox" checked />
+          <span><strong>Enable Main Monitor Launch</strong> (opens on Primary screen after Monitor 2)</span>
+        </label>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-web" class="tab active" role="tab" aria-selected="true" data-mode="web">
+          Web URL <span class="tab-tag">Chrome / Edge</span>
+        </button>
+        <button id="tab-desktop" class="tab" role="tab" aria-selected="false" data-mode="desktop">
+          Desktop App <span class="tab-tag">Search &amp; Auto-Detect</span>
+        </button>
+      </div>
+
+      <!-- Mode 1: Web URL -->
+      <div id="panel-web" class="tab-panel">
+        <div class="form-grid">
+          <label class="field span-2">
+            <span id="lbl-web-url">Queue Board URL (Monitor 2)</span>
+            <input id="web-url" type="text" placeholder="https://endangered-according-proof-copy.trycloudflare.com" />
+          </label>
+          <label class="field">
+            <span>Browser</span>
+            <select id="web-browser">
+              <option value="auto">Auto (Chrome → Edge)</option>
+              <option value="chrome">Google Chrome</option>
+              <option value="edge">Microsoft Edge</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Window Style</span>
+            <select id="web-window-style">
+              <option value="fullscreen_app">Fullscreen App (F11 / Alt+F4 exits)</option>
+              <option value="kiosk">Strict Kiosk Mode</option>
+              <option value="maximized">Maximized Window (Keep Taskbar)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Mode 2: Desktop App with Smart Search & Folder Auto-Detect -->
+      <div id="panel-desktop" class="tab-panel hidden">
+        <div class="finder-bar">
+          <input id="app-search-input" type="text" placeholder="Search running or installed apps, or paste a folder path…" autocomplete="off" />
+          <button id="btn-refresh-apps" class="btn btn-secondary btn-sm" type="button" title="Rescan running and installed apps">Refresh</button>
+          <button id="btn-browse-folder" class="btn btn-secondary btn-sm" type="button" title="Pick a folder and auto-detect its .exe">Folder…</button>
+          <button id="btn-browse-exe" class="btn btn-secondary btn-sm" type="button" title="Pick a specific .exe file">.exe…</button>
+        </div>
+
+        <div id="folder-detect-banner" class="detect-banner hidden"></div>
+
+        <div id="app-results-list" class="app-results-list" role="listbox" aria-label="Discovered applications">
+          <div class="results-empty">Scanning running &amp; installed apps…</div>
+        </div>
+
+        <div class="selected-row">
+          <label class="field grow">
+            <span>Selected App Path (paste a .exe or folder path)</span>
+            <input id="desktop-app-path" type="text" placeholder="C:\Path\To\QueueApp or QueueApp.exe" />
+          </label>
+          <label class="field placement-field">
+            <span>Placement Style</span>
+            <select id="desktop-placement">
+              <option value="maximize">Maximize</option>
+              <option value="borderless_fullscreen">Borderless Fullscreen</option>
+              <option value="fit_work_area">Fit Work Area</option>
+            </select>
+          </label>
+        </div>
+
+        <details class="advanced-box">
+          <summary>Advanced app matching &amp; launch arguments</summary>
+          <div class="form-grid advanced-grid">
+            <label class="field span-2">
+              <span>Optional Launch Arguments</span>
+              <input id="desktop-app-args" type="text" placeholder="--fullscreen --display 2" />
+            </label>
+            <label class="field">
+              <span>Process Name</span>
+              <input id="desktop-process-name" type="text" placeholder="QueueApp.exe" />
+            </label>
+            <label class="field">
+              <span>Window Title Contains</span>
+              <input id="desktop-title-contains" type="text" placeholder="Queue Display" />
+            </label>
+            <label class="field checkbox-field span-2">
+              <input id="desktop-launch" type="checkbox" checked />
+              <span>
+                <strong>Launch if not running</strong>
+                <small>Auto-resolves folders to their main .exe and waits up to 10s for its window</small>
+              </span>
+            </label>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Collapsible Advanced Display & Timing Drawer -->
+    <details class="card settings-drawer">
+      <summary class="drawer-summary">Advanced display &amp; timing settings</summary>
+      <div class="settings-row">
+        <label class="field grow">
+          <span>Target Monitor Override (when not pinned)</span>
+          <select id="target-monitor">
+            <option value="auto">Auto — First Non-Primary Display</option>
+          </select>
+        </label>
+        <label class="field small-field">
+          <span>Extend Wait (ms)</span>
+          <input id="extend-wait-ms" type="number" min="500" max="15000" step="250" value="1500" />
+        </label>
+        <label class="field small-field">
+          <span>Auto-Close (ms)</span>
+          <input id="auto-close-ms" type="number" min="0" max="15000" step="250" value="2500" />
+        </label>
+        <button id="btn-save-config" class="btn btn-secondary btn-sm align-end" type="button">Save Settings</button>
+      </div>
+      <div class="drawer-footer">
+        <span id="config-path-text">Config: loading…</span>
+        <span>Flags: <code>--run</code> · <code>--silent</code> · <code>--stop</code></span>
+      </div>
+    </details>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

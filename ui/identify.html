@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identify Monitor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background: rgba(11, 17, 32, 0.94);
+      border: 3px solid #38bdf8;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+    .badge-card.customer {
+      border-color: #10b981;
+    }
+    .role {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+    .badge-card.customer .role {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    .num {
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .res {
+      font-size: 16px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div id="card" class="badge-card">
+    <span id="role" class="role">Monitor</span>
+    <div id="num" class="num">1</div>
+    <div id="res" class="res">1920×1080</div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const num = params.get("num") || "1";
+    const res = (params.get("res") || "").replace("x", "×");
+    const role = params.get("role") || "Display";
+    document.getElementById("num").textContent = num;
+    document.getElementById("res").textContent = res;
+    document.getElementById("role").textContent = role;
+    if (role.toLowerCase() !== "primary") {
+      document.getElementById("card").classList.add("customer");
+    }
+  </script>
+</body>
+</html>

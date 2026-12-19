@@ -1,0 +1,13 @@
+# Dependencies & build artifacts
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+
+# Runtime config/session & logs
+config.json
+session.json
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

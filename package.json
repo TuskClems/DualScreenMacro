@@ -1,0 +1,14 @@
+{
+  "name": "queue-display-macro",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build:exe": "tauri build --no-bundle",
+    "build:installer": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}
